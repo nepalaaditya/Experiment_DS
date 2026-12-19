@@ -1,0 +1,22 @@
+services:
+  memgraph-mage:
+    image: "memgraph/memgraph-mage"
+    volumes:
+      - mg_lib:/var/lib/memgraph
+      - mg_log:/var/log/memgraph
+    ports:
+      - "7687:7687"
+      - "7444:7444"
+    command: ["--log-level=TRACE"]
+  lab:
+    image: memgraph/lab:latest
+    container_name: memgraph-lab
+    ports:
+      - "3000:3000"
+    depends_on:
+      - memgraph-mage
+
+volumes:
+  mg_lib:
+  mg_log:
+  mg_etc:
