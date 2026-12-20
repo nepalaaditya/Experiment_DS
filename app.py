@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from Experiments import exp1
+from Experiments import exp2
 from Experiments.db import connect, ingest, load_events, reset, run
 from Experiments.measure import Sampler, metrics, storage_info, write_csv
 from wiki.wiki_events import DATA_FILE, record
@@ -41,7 +42,8 @@ def main():
     driver = connect()
     print("Connected to Memgraph")
 
-    exp1.run_experiment(driver, events)
+    # exp1.run_experiment(driver, events)
+    exp2.run_experiment(driver, events)
 
     driver.close()
 
