@@ -1,0 +1,7 @@
+scenario,rep,updates,updates_per_s,max_extra_before_release_mib,extra_at_end_mib
+no_long_txn,0,2056800,34280,109.28,6.26
+long_txn,0,2029600,33827,2043.42,28.87
+no_long_txn,1,2037400,33957,103.51,-0.93
+long_txn,1,1982600,33043,1984.92,0.91
+no_long_txn,2,2041200,34020,104.13,-0.59
+long_txn,2,1996800,33280,2005.1,0.98
