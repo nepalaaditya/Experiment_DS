@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from Experiments import exp1
 from Experiments.db import connect, ingest, load_events, reset, run
 from Experiments.measure import Sampler, metrics, storage_info, write_csv
 from wiki.wiki_events import DATA_FILE, record
@@ -40,21 +41,8 @@ def main():
     driver = connect()
     print("Connected to Memgraph")
 
-    print("SHOW STORAGE INFO reports:")
-    for key, value in storage_info(driver).items():
-        print(f"  {key} = {value}")
+    exp1.run_experiment(driver, events)
 
-    reset(driver)
-    print("Before import:", metrics(driver))
-    with Sampler(driver, interval=0.2) as sampler:
-        seconds = ingest(driver, events)
-    print(f"Imported into Memgraph in {seconds:.1f}s")
-    print("Right after import:", metrics(driver))
-    run(driver, "FREE MEMORY")
-    print("After FREE MEMORY:", metrics(driver))
-    write_csv("test_import_samples.csv", sampler.rows)
-
-    check_graph(driver)
     driver.close()
 
 

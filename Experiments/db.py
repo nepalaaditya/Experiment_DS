@@ -9,6 +9,8 @@ from wiki.wiki_events import DATA_FILE
 
 # Inside Docker, docker-compose sets MEMGRAPH_URI to bolt://memgraph:7687.
 URI = os.environ.get("MEMGRAPH_URI", "bolt://localhost:7687")
+# Slightly longer than --storage-gc-cycle-sec in docker-compose.yml.
+GC_WAIT_S = float(os.environ.get("GC_WAIT_S", 6))
 
 INDEXES = [
     "CREATE INDEX ON :Page(title)",
@@ -81,8 +83,10 @@ def reset(driver, mode="IN_MEMORY_TRANSACTIONAL"):
             run(driver, query)
         except Exception:
             pass  # index already exists
+    # Deleted objects are freed in two steps (GC cycle = 5 s), so free memory,
+    # wait one cycle and free again to get a stable starting point.
     run(driver, "FREE MEMORY")
-    time.sleep(6)
+    time.sleep(GC_WAIT_S)
     run(driver, "FREE MEMORY")
     if mode != "IN_MEMORY_TRANSACTIONAL":
         run(driver, f"STORAGE MODE {mode}")
@@ -95,3 +99,4 @@ def ingest(driver, events, batch_size=500):
         for batch in chunks(events, batch_size):
             session.run(INGEST, events=batch).consume()
     return time.perf_counter() - start
+

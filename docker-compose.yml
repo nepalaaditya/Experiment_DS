@@ -13,7 +13,7 @@ services:
     environment:
       MEMGRAPH_URI: bolt://memgraph:7687
       EXPERIMENTS: ${EXPERIMENTS:-1,2,3,4,5}
-      REPEATS: ${REPEATS:-3}
+      REPEATS: ${REPEATS:-10}
       N_EVENTS: ${N_EVENTS:-20000}
       WIKI_UA: ${WIKI_UA:-memgraph-mvcc-course-project/1.0 (Aaditya.Pradosh.Nepal@vub.be)}     
     volumes:

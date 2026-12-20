@@ -1,5 +1,3 @@
-"""Measuring Memgraph (memory, deltas) and saving results."""
-
 import csv
 import os
 import re

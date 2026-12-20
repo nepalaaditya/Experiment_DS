@@ -1,13 +1,3 @@
-"""Plotting helpers shared by all experiments.
-
-Typical use in an experiment:
-
-    fig, (left, right) = plots.new_figure(2)
-    plots.bar_chart(left, labels, means, stds, ylabel="Time (s)", title="Import time")
-    plots.line_chart(right, {"A": (x, y)}, xlabel="t (s)", ylabel="MiB")
-    plots.save(fig, "e2_something.png")
-"""
-
 import os
 import statistics
 
