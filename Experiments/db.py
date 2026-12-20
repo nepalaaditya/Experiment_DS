@@ -100,3 +100,8 @@ def ingest(driver, events, batch_size=500):
             session.run(INGEST, events=batch).consume()
     return time.perf_counter() - start
 
+
+def open_transactions(driver):
+    """Transactions other than this check itself that are still open."""
+    rows = run(driver, "SHOW TRANSACTIONS")
+    return [r for r in rows if r.get("query") != ["SHOW TRANSACTIONS"]]

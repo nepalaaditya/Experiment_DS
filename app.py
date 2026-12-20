@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from Experiments import exp1, exp2, exp3, exp4, exp5
-from Experiments.db import connect, load_events
+from Experiments.db import connect, load_events, open_transactions
 from wiki.wiki_events import DATA_FILE, record
 
 N_EVENTS = 20000
@@ -37,6 +37,13 @@ def main():
         if key in EXPERIMENTS:
             print(f"\n=== Experiment {key} ===")
             EXPERIMENTS[key](driver, events)
+            leftover = open_transactions(driver)
+            if leftover:
+                print(
+                    f"WARNING: experiment {key} left {len(leftover)} open transaction(s):"
+                )
+                for r in leftover:
+                    print(f"  id {r['transaction_id']}, open for {r['elapsed_ms']} ms")
         else:
             print(f"Unknown experiment '{key}', skipping")
     driver.close()

@@ -22,6 +22,7 @@ THREAD_COUNTS = [1, 2, 4, 8]
 TARGETS = ["same_node", "different_nodes"]
 SECONDS = int(os.environ.get("E5_SECONDS", 10))
 REPEATS = int(os.environ.get("E5_REPEATS", 3))
+JOIN_TIMEOUT_S = 30
 CSV_NAME = "e5_write_conflicts.csv"
 PLOT_NAME = "e5_write_conflicts.png"
 
@@ -35,6 +36,7 @@ def is_conflict(exc):
 
 def run_case(driver, pages, target, n_threads):
     counts = {"commits": 0, "conflicts": 0, "other_errors": 0}
+    first_error = {}
     lock = threading.Lock()
     stop = threading.Event()
 
@@ -44,16 +46,17 @@ def run_case(driver, pages, target, n_threads):
             with driver.session() as s:
                 while not stop.is_set():
                     try:
-                        with s.begin_transaction() as tx:  # rolled back on error
-                            tx.run(WRITE, page).consume()
-                            tx.commit()
+                        # auto-commit query: one update = one transaction
+                        s.run(WRITE, page).consume()
                         key = "commits"
                     except Exception as exc:
                         key = "conflicts" if is_conflict(exc) else "other_errors"
+                        with lock:
+                            first_error.setdefault(key, f"{type(exc).__name__}: {exc}")
                     with lock:
                         counts[key] += 1
-                    if key == "other_errors":
-                        break  # start a fresh session after an unexpected error
+                    if key != "commits":
+                        break  # fresh session after any error
 
     threads = [
         threading.Thread(target=worker, args=(k,), daemon=True)
@@ -64,13 +67,22 @@ def run_case(driver, pages, target, n_threads):
     time.sleep(SECONDS)
     stop.set()
     for t in threads:
-        t.join()
+        t.join(timeout=JOIN_TIMEOUT_S)
+    stuck = sum(t.is_alive() for t in threads)
+    if stuck:
+        print(
+            f"  WARNING: {stuck} thread(s) did not finish within {JOIN_TIMEOUT_S}s "
+            "(blocked waiting for Memgraph)"
+        )
+    for key, message in first_error.items():
+        print(f"  first {key[:-1]}: {message[:200]}")
 
     attempts = sum(counts.values())
     return {
         "target": target,
         "threads": n_threads,
         **counts,
+        "stuck_threads": stuck,
         "conflict_rate": round(counts["conflicts"] / attempts, 4) if attempts else 0,
         "commits_per_s": round(counts["commits"] / SECONDS, 1),
     }
