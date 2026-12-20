@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from Experiments import exp1, exp2, exp3, exp4
+from Experiments import exp1, exp2, exp3, exp4, exp5
 from Experiments.db import connect, ingest, load_events, reset, run
 from Experiments.measure import Sampler, metrics, storage_info, write_csv
 from wiki.wiki_events import DATA_FILE, record
@@ -44,7 +44,8 @@ def main():
     # exp1.run_experiment(driver, events)
     # exp2.run_experiment(driver, events)
     # exp3.run_experiment(driver, events)
-    exp4.run_experiment(driver, events)
+    # exp4.run_experiment(driver, events)
+    exp5.run_experiment(driver, events)
 
     driver.close()
 
