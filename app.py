@@ -1,23 +1,20 @@
-from gqlalchemy import Memgraph
+from wiki.wiki_events import DATA_FILE, record
+from pathlib import Path
 
-# Make a connection to the database
-memgraph = Memgraph(host="127.0.0.1", port=7687)
+N_EVENTS = 20000
 
-# Delete all nodes and relationships
-query = "MATCH (n) DETACH DELETE n"
 
-# Execute the query
-memgraph.execute(query)
+def ensure_data():
+    if Path(DATA_FILE).exists():
+        print(f"Using existing data in {DATA_FILE}")
+    else:
+        print(f"No data found, recording {N_EVENTS} events...")
+        record(N_EVENTS)
 
-# Create a node with the label FirstNode and message property with the value "Hello, World!"
-query_t = """ 
-            CREATE (n:FirstNode)
-            SET n.message = '$message'
-            RETURN 'Node ' + id(n) + ': ' + n.message AS result
-        """
 
-# Execute the query
-results = memgraph.execute_and_fetch(query)
+def main():
+    ensure_data()
 
-# Print the first member
-print(next(results)["result"])
+
+if __name__ == "__main__":
+    main()
