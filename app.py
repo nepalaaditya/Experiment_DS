@@ -1,13 +1,13 @@
 from pathlib import Path
 
 from Experiments.db import connect, ingest, load_events, reset, run
+from Experiments.measure import Sampler, metrics, storage_info, write_csv
 from wiki.wiki_events import DATA_FILE, record
 
 N_EVENTS = 20000
 
 
 def ensure_data():
-    """ensure_data data is present, if not add it."""
     if Path(DATA_FILE).exists():
         print(f"Using existing data in {DATA_FILE}")
     else:
@@ -40,9 +40,19 @@ def main():
     driver = connect()
     print("Connected to Memgraph")
 
+    print("SHOW STORAGE INFO reports:")
+    for key, value in storage_info(driver).items():
+        print(f"  {key} = {value}")
+
     reset(driver)
-    seconds = ingest(driver, events)
+    print("Before import:", metrics(driver))
+    with Sampler(driver, interval=0.2) as sampler:
+        seconds = ingest(driver, events)
     print(f"Imported into Memgraph in {seconds:.1f}s")
+    print("Right after import:", metrics(driver))
+    run(driver, "FREE MEMORY")
+    print("After FREE MEMORY:", metrics(driver))
+    write_csv("test_import_samples.csv", sampler.rows)
 
     check_graph(driver)
     driver.close()

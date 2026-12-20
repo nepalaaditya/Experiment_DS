@@ -82,6 +82,8 @@ def reset(driver, mode="IN_MEMORY_TRANSACTIONAL"):
         except Exception:
             pass  # index already exists
     run(driver, "FREE MEMORY")
+    time.sleep(6)
+    run(driver, "FREE MEMORY")
     if mode != "IN_MEMORY_TRANSACTIONAL":
         run(driver, f"STORAGE MODE {mode}")
 
